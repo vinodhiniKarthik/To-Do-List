@@ -4,43 +4,320 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Tasks | To-Do List</title>
+
+    <title>TaskFlow | Smart Productivity Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-    <div class="container">
+<div class="app-layout">
 
-        <header>
-            <h1>My Tasks</h1>
-            <p>Organize your day, one task at a time.</p>
-        </header>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
 
-        <main>
-            <div class="task-input">
-                <input
-                    type="text"
-                    id="taskInput"
-                    placeholder="Enter your task..."
-                >
-                <button id="addTaskBtn">Add Task</button>
+        <div class="brand">
+            <div class="brand-icon">✓</div>
+            <h2>TaskFlow<span>.</span></h2>
+        </div>
+
+        <p class="sidebar-label">WORKSPACE</p>
+
+        <nav class="sidebar-nav">
+
+            <button class="nav-item active" data-view="all">
+                <span>▦</span> Overview
+            </button>
+
+            <button class="nav-item" data-view="today">
+                <span>☀</span> Today's Tasks
+            </button>
+
+            <button class="nav-item" data-view="upcoming">
+                <span>◷</span> Upcoming
+            </button>
+
+            <button class="nav-item" data-view="pending">
+                <span>○</span> Pending
+            </button>
+
+            <button class="nav-item" data-view="completed">
+                <span>✓</span> Completed
+            </button>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-tip">
+                <span class="tip-icon">✦</span>
+                <h3>Small steps matter!</h3>
+                <p>Every completed task brings you closer to your goals.</p>
             </div>
 
-            <div class="filters">
-                <button class="filter-btn active" data-filter="all">All</button>
-                <button class="filter-btn" data-filter="pending">Pending</button>
-                <button class="filter-btn" data-filter="completed">Completed</button>
+            <p class="sidebar-footer">TASKFLOW © 2026</p>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP HEADER -->
+        <header class="top-header">
+
+            <div>
+                <p class="eyebrow">YOUR PERSONAL WORKSPACE</p>
+                <h1>Good things start with a plan.</h1>
+                <p class="header-description">
+                    Organise your day, focus on priorities and make progress.
+                </p>
+            </div>
+
+            <div class="date-display">
+                <span>📅</span>
+                <span id="currentDate">Today</span>
+            </div>
+
+        </header>
+
+
+        <!-- MOTIVATION SECTION -->
+        <section class="welcome-banner">
+
+            <div>
+                <p class="banner-label">YOUR DAILY REMINDER</p>
+
+                <h2>Progress over perfection.</h2>
+
+                <p>
+                    You don't have to do everything today.
+                    Just start with one task.
+                </p>
+            </div>
+
+            <div class="banner-decoration">✦</div>
+
+        </section>
+
+
+        <!-- DASHBOARD STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card total-card">
+                <div class="stat-top">
+                    <span>Total Tasks</span>
+                    <span class="stat-icon">▦</span>
+                </div>
+
+                <h2 id="totalTasks">0</h2>
+                <p>Tasks in your workspace</p>
+            </div>
+
+
+            <div class="stat-card completed-card">
+                <div class="stat-top">
+                    <span>Completed</span>
+                    <span class="stat-icon">✓</span>
+                </div>
+
+                <h2 id="completedTasks">0</h2>
+                <p>Tasks successfully finished</p>
+            </div>
+
+
+            <div class="stat-card pending-card">
+                <div class="stat-top">
+                    <span>Pending</span>
+                    <span class="stat-icon">◷</span>
+                </div>
+
+                <h2 id="pendingTasks">0</h2>
+                <p>Tasks waiting for action</p>
+            </div>
+
+
+            <div class="stat-card overdue-card">
+                <div class="stat-top">
+                    <span>Overdue</span>
+                    <span class="stat-icon">!</span>
+                </div>
+
+                <h2 id="overdueTasks">0</h2>
+                <p>Past their due date</p>
+            </div>
+
+        </section>
+
+
+        <!-- PROGRESS SECTION -->
+        <section class="progress-card">
+
+            <div class="progress-heading">
+                <div>
+                    <p class="section-label">YOUR PERFORMANCE</p>
+                    <h2>Task Completion</h2>
+                </div>
+
+                <h2 id="progressPercentage">0%</h2>
+            </div>
+
+            <div class="progress-track">
+                <div id="progressBar" class="progress-fill"></div>
+            </div>
+
+            <p id="progressMessage">
+                Start completing tasks to track your progress.
+            </p>
+
+        </section>
+
+
+        <!-- TASK MANAGEMENT -->
+        <section class="task-section">
+
+            <div class="section-heading">
+
+                <div>
+                    <p class="section-label">STAY ORGANISED</p>
+                    <h2>Manage Your Tasks</h2>
+                </div>
+
+                <span class="task-count-badge" id="visibleTaskCount">
+                    0 tasks
+                </span>
+
+            </div>
+
+
+            <!-- ADD TASK FORM -->
+            <form id="taskForm" class="task-form">
+
+                <div class="form-group task-title-group">
+                    <label for="taskInput">Task Description</label>
+
+                    <input
+                        type="text"
+                        id="taskInput"
+                        placeholder="What do you need to accomplish?"
+                        maxlength="120"
+                        required
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="taskCategory">Category</label>
+
+                    <select id="taskCategory">
+                        <option value="Personal">Personal</option>
+                        <option value="Work">Work</option>
+                        <option value="Study">Study</option>
+                        <option value="Health">Health</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+
+                <div class="form-group">
+                    <label for="taskPriority">Priority</label>
+
+                    <select id="taskPriority">
+                        <option value="Low">Low</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="High">High</option>
+                    </select>
+                </div>
+
+
+                <div class="form-group">
+                    <label for="taskDueDate">Due Date</label>
+
+                    <input type="date" id="taskDueDate">
+                </div>
+
+
+                <button type="submit" id="addTaskBtn">
+                    + Add Task
+                </button>
+
+            </form>
+
+
+            <!-- SEARCH AND FILTERS -->
+            <div class="task-controls">
+
+                <div class="search-box">
+                    <span>⌕</span>
+
+                    <input
+                        type="search"
+                        id="searchInput"
+                        placeholder="Search your tasks..."
+                    >
+                </div>
+
+
+                <select id="categoryFilter" aria-label="Filter by category">
+                    <option value="all">All Categories</option>
+                    <option value="Personal">Personal</option>
+                    <option value="Work">Work</option>
+                    <option value="Study">Study</option>
+                    <option value="Health">Health</option>
+                    <option value="Other">Other</option>
+                </select>
+
+
+                <select id="priorityFilter" aria-label="Filter by priority">
+                    <option value="all">All Priorities</option>
+                    <option value="High">High Priority</option>
+                    <option value="Medium">Medium Priority</option>
+                    <option value="Low">Low Priority</option>
+                </select>
+
+            </div>
+
+
+            <!-- TASK LIST -->
+            <div class="task-list-heading">
+                <h3 id="taskListTitle">All Tasks</h3>
+                <span>Organise your priorities</span>
             </div>
 
             <div id="taskList">
-                <!-- Tasks will appear here -->
+
+                <div class="empty-message">
+                    <div class="empty-icon">✦</div>
+                    <h3>Your workspace is ready!</h3>
+                    <p>Add your first task and start making progress.</p>
+                </div>
+
             </div>
 
-            <p id="taskCount">0 tasks</p>
-        </main>
+        </section>
 
-    </div>
 
-    <script src="script.js"></script>
+        <!-- FOOTER -->
+        <footer class="main-footer">
+
+            <p>Designed for better days, one task at a time.</p>
+
+            <span>Made with HTML, CSS & JavaScript</span>
+
+        </footer>
+
+    </main>
+
+</div>
+
+
+<script src="script.js"></script>
+
 </body>
 </html>
