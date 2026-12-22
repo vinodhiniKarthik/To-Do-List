@@ -1,63 +1,99 @@
-# Test Report: Interactive To-Do List
+# Test Report: TaskFlow – Smart Productivity Dashboard
 
 | Item | Detail |
 |---|---|
-| Date | 22 December 2026 |
-| Build tested | Improved version (`index.html`, `style.css`, `script.js`) |
-| Method | Automated browser tests (Playwright, Python) |
-| Browser | Chromium 159.0.8154.112, headless, on Linux |
-| How the app was opened | As a local file |
+| Project | TaskFlow – Smart Productivity Dashboard |
+| Test Date | 22 December 2026 |
+| Build | Upgraded dashboard version |
+| Files Tested | `index.html`, `style.css`, `script.js` |
+| Testing Approach | Functional and manual testing |
+| Browser | To be recorded during testing |
+| Test Status | Pending verification |
 
-## 1. Summary
+## 1. Introduction
 
-**22 of 22 test cases passed. 0 failed.**
+This document describes the testing activities planned for TaskFlow, a frontend-based task management application developed using HTML5, CSS3, and JavaScript.
 
-No uncaught page errors occurred in the passing cases. These results cover one browser engine only; see section 3.
+The purpose of testing is to verify that task management operations, dashboard statistics, search, filtering, data persistence, and responsive interface behaviour work as expected.
 
-## 2. Test Cases
+## 2. Test Objectives
 
-| ID | Area | Test case | Result |
-|---|---|---|---|
-| TC-01 | Add | Add a task with Enter | Pass |
-| TC-02 | Add | Add a task with the Add Task button | Pass |
-| TC-03 | Add | Blank input is rejected with a message | Pass |
-| TC-04 | Add | Typing is limited to 200 characters | Pass |
-| TC-05 | Add | HTML in a task shows as plain text | Pass |
-| TC-06 | Add | Adding while on Completed switches to All | Pass |
-| TC-07 | Complete | Checkbox completes and reopens a task | Pass |
-| TC-08 | Edit | Enter saves an edit | Pass |
-| TC-09 | Edit | Escape cancels an edit | Pass |
-| TC-10 | Edit | Blank edit is rejected | Pass |
-| TC-11 | Delete | Delete then Undo restores the original position | Pass |
-| TC-12 | Delete | Clear completed removes only completed tasks, with Undo | Pass |
-| TC-13 | Delete | Undo bar closes after about 8 seconds | Pass |
-| TC-14 | Filter | All, Pending and Completed show the right tasks | Pass |
-| TC-15 | Display | Count uses "1 task" and each filter has an empty message | Pass |
-| TC-16 | Storage | Tasks remain after reload | Pass |
-| TC-17 | Storage | Tasks in the old saved format load | Pass |
-| TC-18 | Storage | Unreadable data is backed up and the app still works | Pass |
-| TC-19 | Storage | A failed save shows a warning | Pass |
-| TC-20 | Storage | A second tab updates automatically | Pass |
-| TC-21 | Accessibility | Focus stays on the checkbox after toggling with Space | Pass |
-| TC-22 | Layout | No sideways scrolling at 320 px wide with a long task | Pass |
+- Verify task creation and management operations.
+- Validate task category and priority selection.
+- Check due-date and overdue tracking.
+- Verify search and filtering functionality.
+- Validate dashboard statistics and progress calculations.
+- Check Local Storage data persistence.
+- Evaluate responsive interface behaviour.
 
-The first run reported one failure in the failed-save test. The cause was an error in the test script, which was corrected before all cases were run again.
+## 3. Test Cases
 
-## 3. Not Tested
+| ID | Area | Test Scenario | Expected Result | Status |
+|---|---|---|---|---|
+| TC-01 | Add Task | Add a valid task | Task appears in the task list | Pending |
+| TC-02 | Add Task | Submit an empty task | Empty task is rejected | Pending |
+| TC-03 | Add Task | Add a task with a category | Selected category is displayed | Pending |
+| TC-04 | Add Task | Add a task with High priority | High priority is displayed | Pending |
+| TC-05 | Add Task | Add a task with Medium priority | Medium priority is displayed | Pending |
+| TC-06 | Add Task | Add a task with Low priority | Low priority is displayed | Pending |
+| TC-07 | Due Date | Assign a due date | Due date is saved and displayed | Pending |
+| TC-08 | Complete | Mark a task as completed | Completion status changes | Pending |
+| TC-09 | Complete | Reopen a completed task | Task returns to pending status | Pending |
+| TC-10 | Edit | Edit an existing task | Updated task title is displayed | Pending |
+| TC-11 | Delete | Delete a task | Task is removed after confirmation | Pending |
+| TC-12 | Search | Search using an existing task title | Matching task is displayed | Pending |
+| TC-13 | Search | Search using an unavailable keyword | No matching tasks message appears | Pending |
+| TC-14 | Category Filter | Select a task category | Matching category tasks are displayed | Pending |
+| TC-15 | Priority Filter | Select a priority level | Matching priority tasks are displayed | Pending |
+| TC-16 | Navigation | Select Today's Tasks | Tasks due today are displayed | Pending |
+| TC-17 | Navigation | Select Upcoming | Upcoming tasks are displayed | Pending |
+| TC-18 | Navigation | Select Pending | Incomplete tasks are displayed | Pending |
+| TC-19 | Navigation | Select Completed | Completed tasks are displayed | Pending |
+| TC-20 | Dashboard | Check total task count | Correct total is displayed | Pending |
+| TC-21 | Dashboard | Check completed and pending counts | Correct counts are displayed | Pending |
+| TC-22 | Dashboard | Check completion percentage | Progress percentage is calculated correctly | Pending |
+| TC-23 | Dashboard | Check overdue count | Incomplete overdue tasks are counted | Pending |
+| TC-24 | Storage | Refresh the browser | Previously saved tasks remain available | Pending |
+| TC-25 | Responsive Design | Open on a narrow screen | Layout adapts without unwanted horizontal scrolling | Pending |
 
-- Firefox and Safari (WebKit): they could not be installed in the test environment
-- Edge and Chrome as branded browsers
-- Real phones and tablets (only a narrow window was simulated)
-- Screen readers
-- Colour contrast, using a measuring tool
-- Speed with very large task lists
+## 4. Testing Summary
 
-## 4. Suggested Manual Checks Before Release
+| Metric | Result |
+|---|---|
+| Total Test Cases | 25 |
+| Passed | Not yet verified |
+| Failed | Not yet verified |
+| Pending | 25 |
+| Overall Status | Testing in progress |
 
-| Check | Expected result | Result |
-|---|---|---|
-| Open in Firefox and Safari; add, edit and delete a task | Works as in Chromium | |
-| Use the app on a phone | Buttons are easy to tap and nothing is cut off | |
-| Use only the keyboard (Tab, Space, Enter, Escape) | Every action is reachable and focus is visible | |
-| Use a screen reader | Fields, buttons and messages are announced | |
-| Switch the system to dark theme | Text stays readable | |
+The test results will be updated after executing the test scenarios against the current application build.
+
+## 5. Testing Not Yet Verified
+
+The following areas require additional testing:
+
+- Compatibility with Firefox and Safari.
+- Testing on physical mobile devices and tablets.
+- Keyboard-only navigation.
+- Screen reader compatibility.
+- Colour contrast and accessibility evaluation.
+- Performance with a large number of tasks.
+- Browser storage failure handling.
+
+## 6. Manual Testing Procedure
+
+1. Open the application in a web browser.
+2. Add tasks with different categories and priorities.
+3. Assign due dates to selected tasks.
+4. Edit, complete, and delete tasks.
+5. Test the search field and filtering options.
+6. Navigate through the dashboard sections.
+7. Verify task counts and progress calculations.
+8. Refresh the browser and check data persistence.
+9. Resize the browser window to evaluate responsive behaviour.
+
+## 7. Conclusion
+
+The test plan covers the major functional and interface requirements of TaskFlow.
+
+Testing results will be recorded after verification of each test case. Additional browser compatibility, accessibility, and performance testing will help evaluate the application's reliability and usability.
