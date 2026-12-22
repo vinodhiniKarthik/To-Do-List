@@ -1,30 +1,38 @@
-# Interactive To-Do List Application
+# TaskFlow – Smart Productivity Dashboard
 
-A responsive and interactive To-Do List web application developed using HTML5, CSS3, and JavaScript. It allows users to manage daily tasks efficiently, track their completion status, and retain tasks using browser Local Storage.
+A responsive and interactive To-Do List application built using HTML5, CSS3, and JavaScript. TaskFlow helps users organize daily activities, manage priorities, track deadlines, and monitor task completion through a colourful productivity dashboard.
 
 ## 1. Problem Statement
 
-Managing daily activities manually can make it difficult to track pending and completed tasks. This application provides a simple digital solution to create, update, organize, and monitor tasks through an interactive web interface.
+Managing multiple daily activities can make it difficult to organize priorities, remember deadlines, and track completed work. TaskFlow provides a simple digital solution to create, organize, monitor, and manage tasks efficiently.
 
-## 2. Project Objective
+## 2. Project Objectives
 
-- Develop a responsive task management interface.
+- Develop a responsive task management dashboard.
 - Implement task operations using JavaScript.
+- Organize tasks based on categories and priorities.
+- Track task deadlines and overdue activities.
 - Store task information using browser Local Storage.
-- Provide filtering options for task status.
-- Practise frontend development and DOM manipulation.
+- Provide search and filtering functionality.
+- Display task statistics and completion progress.
 
 ## 3. Features
 
-- **Add Tasks:** Create new tasks.
+- **Add Tasks:** Create tasks with categories, priorities, and due dates.
 - **Edit Tasks:** Modify existing task descriptions.
-- **Delete Tasks:** Remove tasks with confirmation.
-- **Mark as Completed:** Change task completion status.
-- **Task Filtering:** View All, Pending, or Completed tasks.
-- **Local Storage:** Retain tasks after refreshing or reopening the browser.
-- **Task Summary:** Display total, pending, and completed task counts.
-- **Keyboard Support:** Press Enter to add a task.
-- **Responsive Interface:** Adapt the layout to different screen sizes.
+- **Delete Tasks:** Remove unwanted tasks with confirmation.
+- **Mark as Completed:** Update task completion status.
+- **Task Categories:** Organize tasks by category.
+- **Priority Management:** Classify tasks as High, Medium, or Low priority.
+- **Due Date Tracking:** Assign deadlines to tasks.
+- **Overdue Tracking:** Identify tasks that have passed their deadlines.
+- **Search Tasks:** Find tasks using keywords.
+- **Task Filters:** Filter tasks by category and priority.
+- **Dashboard Navigation:** View All, Today's Tasks, Upcoming, Pending, and Completed tasks.
+- **Progress Tracking:** Display task completion percentage and progress.
+- **Dashboard Statistics:** View total, completed, pending, and overdue task counts.
+- **Local Storage:** Retain task information after refreshing the browser.
+- **Responsive Design:** Adapt the interface to different screen sizes.
 
 ## 4. Technologies Used
 
@@ -34,6 +42,7 @@ Managing daily activities manually can make it difficult to track pending and co
 | CSS3 | Styling and responsive design |
 | JavaScript | Application functionality |
 | Local Storage | Browser-based data persistence |
+| Visual Studio Code | Development environment |
 | Git | Version control |
 | GitHub | Source code hosting |
 
@@ -59,42 +68,49 @@ To-Do-List/
 
 The application follows a client-side architecture.
 
-1. HTML provides the user interface.
-2. CSS controls layout, styling, and responsiveness.
-3. JavaScript handles task operations and updates the interface.
-4. Local Storage saves task information in the browser.
+1. HTML provides the dashboard and task management interface.
+2. CSS controls the visual appearance and responsive layout.
+3. JavaScript manages task creation, editing, deletion, filtering, and progress calculations.
+4. Local Storage stores task information in the browser.
 
 ### Task Data Structure
 
-Each task is represented using:
+Each task is represented using a JavaScript object:
 
 ```javascript
 {
     id: "unique-task-id",
-    text: "Complete assignment",
-    completed: false
+    title: "Complete assignment",
+    category: "Study",
+    priority: "high",
+    dueDate: "2026-12-25",
+    completed: false,
+    createdAt: "2026-12-22T10:00:00.000Z"
 }
 ```
 
 ### Application Workflow
 
 ```text
-User Interaction
-       |
-       v
-HTML User Interface
-       |
-       v
-JavaScript Logic
-       |
-       v
-Task Management
-       |
-       v
-Local Storage
-       |
-       v
-Updated Task Display
+       User Interaction
+              |
+              v
+       HTML Dashboard
+              |
+              v
+       JavaScript Logic
+              |
+              v
+       Task Management
+              |
+              v
+       Local Storage
+              |
+              v
+       Dashboard Updates
+              |
+              v
+       Progress & Statistics
 ```
 
 ## 7. Installation and Setup
@@ -123,29 +139,41 @@ No backend server, database installation, or npm dependencies are required.
 
 ## 8. How to Use
 
-1. Enter a task in the input field.
-2. Click the Add Task button or press Enter.
-3. Use the checkbox to mark a task as completed.
-4. Click Edit to modify a task.
-5. Click Delete to remove a task.
-6. Use All, Pending, and Completed filters to organize the task view.
-7. Refresh the page to verify that saved tasks remain available.
+1. Open the TaskFlow application.
+2. Enter a task in the task input field.
+3. Select its category and priority.
+4. Choose a due date if required.
+5. Click **Add Task**.
+6. Mark tasks as completed using the completion control.
+7. Use Edit to modify a task.
+8. Use Delete to remove a task.
+9. Search for tasks using the search field.
+10. Apply category and priority filters.
+11. Navigate through the dashboard sections to view different task groups.
+12. Monitor task statistics and completion progress.
+13. Refresh the browser to verify Local Storage persistence.
 
 ## 9. Testing
 
-The following test scenarios should be verified:
+The following scenarios should be verified:
 
 | Test Case | Expected Result |
 |---|---|
 | Add a valid task | Task appears in the list |
-| Add an empty task | Validation alert appears |
-| Edit a task | Updated text is displayed |
-| Complete a task | Task is marked completed |
+| Add an empty task | Validation message appears |
+| Add a task with a category | Selected category is displayed |
+| Set task priority | Correct priority is displayed |
+| Assign a due date | Due date is saved and displayed |
+| Edit a task | Updated task description is displayed |
+| Complete a task | Completion status is updated |
 | Delete a task | Task is removed after confirmation |
-| Select Pending | Only pending tasks appear |
-| Select Completed | Only completed tasks appear |
+| Search for a task | Matching tasks are displayed |
+| Apply category filter | Matching category tasks are displayed |
+| Apply priority filter | Matching priority tasks are displayed |
+| Select Pending | Pending tasks are displayed |
+| Select Completed | Completed tasks are displayed |
 | Refresh the browser | Saved tasks remain available |
-| Press Enter | Task is added |
+| Check dashboard statistics | Counts reflect current task data |
 
 ## 10. Limitations
 
@@ -153,27 +181,30 @@ The following test scenarios should be verified:
 - Data is not synchronized between different devices.
 - Clearing browser storage may remove saved tasks.
 - The application does not currently include user authentication or cloud storage.
+- Notifications and automatic reminders are not currently implemented.
 
 ## 11. Future Enhancements
 
-- Task due dates and reminders.
-- Priority-based task organization.
-- Search functionality.
-- Task categories.
-- Improved editing interface.
-- Export and backup functionality.
+- Task reminders and browser notifications.
+- Cloud-based data storage.
+- User authentication.
+- Task export and backup functionality.
+- Calendar integration.
+- Improved task editing interface.
 - Automated testing.
 
 ## 12. Learning Outcomes
 
 Through this project, I practised:
 
-- Structuring web pages using HTML.
-- Styling responsive interfaces using CSS.
+- HTML page structuring.
+- CSS styling and responsive web design.
 - JavaScript functions and event handling.
 - DOM manipulation.
-- Working with arrays and objects.
+- JavaScript arrays and objects.
 - Browser Local Storage.
+- Search and filtering implementation.
+- Dashboard development.
 - Git and GitHub version control.
 
 ## 13. Repository
@@ -182,6 +213,7 @@ Through this project, I practised:
 
 ---
 
-**Project:** Interactive To-Do List Application  
+**Project Name:** TaskFlow – Smart Productivity Dashboard  
 **Development Type:** Frontend Web Development  
-**Technologies:** HTML, CSS, JavaScript, Local Storage
+**Technologies:** HTML5, CSS3, JavaScript, Local Storage  
+**IDE:** Visual Studio Code
