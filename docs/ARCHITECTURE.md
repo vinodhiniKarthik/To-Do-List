@@ -1,177 +1,269 @@
-# System Architecture: Interactive To-Do List
+# System Architecture: TaskFlow – Smart Productivity Dashboard
 
 ## 1. Introduction
 
-The Interactive To-Do List is a client-side web application for creating, managing and tracking daily tasks. It uses HTML, CSS, JavaScript and browser Local Storage, with no backend server, external database or build step.
+TaskFlow is a client-side web application designed to help users create, organize, manage, and track daily tasks through an interactive productivity dashboard.
 
-### Design goals
+The application is developed using HTML5, CSS3, and JavaScript. It uses browser Local Storage for data persistence and does not require a backend server, external database, or build process.
 
-| Goal | How the design meets it |
+### Design Goals
+
+| Goal | Implementation |
 |---|---|
-| Simple to run | Static files opened directly in a browser |
-| One source of truth | The page is always drawn from the application state |
-| Reliable data | Saved data is checked on load, and save failures are reported |
-| Accessible | Labelled controls, keyboard support and visible focus |
-| Adaptable display | Responsive layout with light and dark themes |
+| Ease of use | Simple and interactive dashboard |
+| Task organization | Categories and priority levels |
+| Deadline management | Task due dates and overdue tracking |
+| Data persistence | Browser Local Storage |
+| Productivity monitoring | Dashboard statistics and progress tracking |
+| Responsive interface | CSS media queries |
+| Easy maintenance | Separation of HTML, CSS, and JavaScript |
 
 ## 2. Architecture Overview
 
-The application has three layers. The layers inside `script.js` are logical groupings within one file, not separate modules.
+TaskFlow follows a three-layer client-side architecture.
 
 ```mermaid
 flowchart TB
     user([User])
 
-    subgraph presentation [1. Presentation layer]
-        ui["index.html + style.css<br/>Form, filters, task list"]
+    subgraph presentation ["1. Presentation Layer"]
+        ui["index.html + style.css<br/>Dashboard, form, filters, task cards"]
     end
 
-    subgraph logic ["2. Application layer: script.js"]
+    subgraph application ["2. Application Layer: script.js"]
         direction TB
-        events[Event handlers] --> actions["Task actions<br/>add, toggle, edit, delete, undo"]
-        actions --> state["Application state<br/>tasks, filter, edit, undo"]
-        state --> render["Rendering<br/>displayTasks()"]
+        events["Event listeners"] --> actions["Task actions<br/>add, edit, delete, complete"]
+        actions --> state["Application state<br/>tasks, currentView"]
+        events -->|view, search, filters| display["displayTasks()"]
+        state --> display
+        display --> dashboard["updateDashboard()<br/>statistics and progress"]
     end
 
-    subgraph data [3. Data layer]
-        storage[("Local Storage<br/>key: tasks")]
+    subgraph data ["3. Data Layer"]
+        storage[("Local Storage<br/>taskflow_tasks")]
     end
 
-    user -->|clicks and typing| ui
+    user -->|interacts| ui
     ui -->|events| events
-    render -->|updates the page| ui
-    actions <-->|save and load| storage
+    display -->|task cards| ui
+    dashboard -->|statistics| ui
+    actions -->|save| storage
+    storage -->|load on start| state
 ```
 
-A change made in another tab arrives as a `storage` event, and the application reloads the tasks and redraws the list.
+### Architecture Description
+
+1. **Presentation Layer:** Displays the dashboard, task form, navigation, filters, and task cards.
+2. **Application Layer:** Handles task operations, search, filtering, and dashboard calculations.
+3. **Data Layer:** Stores and retrieves task information using browser Local Storage.
+
+### Design Principles
+
+- **State drives the display:** task cards are rebuilt from the `tasks` array after each change.
+- **One rendering path:** views, search and filters all go through `displayTasks()`.
+- **Statistics cover everything:** counts and progress use all tasks, whatever filters are applied.
 
 ## 3. Data Flow
 
-Data moves in one direction: an event changes the state, the state is saved, and the page is redrawn from it. This sequence shows adding a task.
+The application follows an event-driven workflow. User interactions trigger JavaScript functions, which update task data, save the changes, and refresh the interface.
+
+### Task Creation Sequence
 
 ```mermaid
 sequenceDiagram
     actor User
-    participant Page as Page (DOM)
-    participant App as script.js
-    participant Store as Local Storage
+    participant UI as Dashboard
+    participant JS as script.js
+    participant LS as Local Storage
 
-    User->>Page: Type a task and press Enter
-    Page->>App: submit event
-    alt Input is empty
-        App->>Page: Show error message
-    else Input is valid
-        App->>App: Add task to state
-        App->>Store: saveTasks()
-        App->>Page: displayTasks()
-        Page-->>User: Updated list and counts
+    User->>UI: Enter details and click Add Task
+    UI->>JS: submit event (addTask)
+    alt Title contains only spaces
+        JS-->>User: Alert asking for a description
+    else Title is valid
+        JS->>JS: Create task and add it to the top of the list
+        JS->>LS: saveTasks()
+        JS->>UI: Reset form
+        JS->>UI: displayTasks()
+        JS->>UI: updateDashboard()
+        UI-->>User: New task and updated statistics
     end
 ```
 
-## 4. Components
+A completely empty title is stopped by the browser's own `required` check before `addTask()` runs.
 
-### 4.1 Presentation layer
+## 4. System Components
+
+### 4.1 Presentation Layer
 
 | File | Responsibilities |
 |---|---|
-| `index.html` | Task form, filter buttons, task list, counts, undo bar and message area |
-| `style.css` | Colour variables, task cards, focus styles, responsive layout, light and dark themes |
+| `index.html` | Dashboard structure, task form, navigation, filters, progress section, and task list |
+| `style.css` | Colour scheme, dashboard layout, task cards, buttons, responsive styling, and visual elements |
 
-### 4.2 Application layer (`script.js`)
+### 4.2 Application Layer – script.js
 
-| Part | Main functions | Responsibility |
-|---|---|---|
-| Persistence | `loadTasks`, `saveTasks` | Read, check and write stored tasks |
-| Rendering | `displayTasks`, `createTaskItem`, `focusControl` | Draw the list and counts, restore keyboard focus |
-| Task actions | `addTask`, `toggleTask`, `startEdit`, `saveEdit`, `stopEdit` | Create and change tasks |
-| Delete and undo | `removeTasks`, `undoDelete` | Remove one or all completed tasks and restore them |
-| Filtering | `setFilter`, `matchesFilter` | Choose which tasks are shown |
-| Event handling | Listeners on the form, list, buttons and window | Turn user and browser events into actions |
-
-The task list uses **event delegation**: listeners sit on the list itself, so new task rows need no listeners of their own.
-
-### 4.3 Data layer
-
-| Key | Contents |
+| Function / Component | Responsibility |
 |---|---|
-| `tasks` | JSON array of all tasks |
-| `tasks-backup` | Copy of saved data that could not be read |
+| `loadTasks()` | Retrieves previously saved tasks |
+| `saveTasks()` | Saves the task array to Local Storage |
+| `addTask()` | Creates a new task |
+| `toggleTask()` | Changes task completion status |
+| `editTask()` | Modifies an existing task description |
+| `deleteTask()` | Deletes a selected task |
+| `displayTasks()` | Displays tasks based on the selected view and filters |
+| `updateDashboard()` | Calculates task statistics and completion progress |
+| `isOverdue()` | Checks whether an incomplete task has passed its due date |
+| `formatDate()` | Formats date values for display |
+| `getToday()` | Returns today's local date for filtering and overdue checks |
+| `displayCurrentDate()` | Shows the current date in the header |
+
+### 4.3 Data Layer
+
+The application uses browser Local Storage to retain task information.
+
+| Storage Key | Purpose |
+|---|---|
+| `taskflow_tasks` | Stores the complete task collection in JSON format |
 
 ## 5. Data Model
+
+Each task is represented as a JavaScript object.
+
+### Task Object Structure
 
 ```javascript
 {
     id: "unique-task-id",
-    text: "Complete assignment",
-    completed: false
+    title: "Complete assignment",
+    category: "Study",
+    priority: "High",
+    dueDate: "2026-12-25",
+    completed: false,
+    createdAt: "2026-12-22T10:00:00.000Z"
 }
 ```
 
-| Attribute | Type | Description |
+### Attribute Description
+
+| Attribute | Data Type | Description |
 |---|---|---|
-| `id` | String | Unique task identifier |
-| `text` | String | Task description |
-| `completed` | Boolean | Completion status |
+| `id` | String | Unique identifier for each task |
+| `title` | String | Description of the task (input limited to 120 characters) |
+| `category` | String | `Personal`, `Work`, `Study`, `Health` or `Other` |
+| `priority` | String | `High`, `Medium` (default) or `Low` |
+| `dueDate` | String | Deadline as `YYYY-MM-DD`, or empty |
+| `completed` | Boolean | Indicates whether the task is completed |
+| `createdAt` | String | Task creation timestamp |
 
-### Application state (in memory)
+## 6. Application State
 
-| Variable | Purpose | Saved |
+The JavaScript application maintains the following information during execution.
+
+| Variable | Purpose | Persistence |
 |---|---|---|
-| `tasks` | All tasks | Yes |
-| `currentFilter` | `all`, `pending` or `completed` | No |
-| `editing` | Task being edited and its unsaved text | No |
-| `lastDeleted` | Removed tasks and their positions, for undo | No |
+| `tasks` | Stores all task objects | Local Storage |
+| `currentView` | Tracks the selected dashboard section | In memory |
+| `editingTaskId` | Declared but not currently used | In memory |
 
-## 6. Functional Workflows
+Search text and the category and priority selections are read directly from their form controls.
 
-| Operation | Steps |
+## 7. Functional Workflows
+
+| Operation | Workflow |
 |---|---|
-| Add | Check input, create task, save, redraw |
-| Complete | Select checkbox, change status, save, redraw |
-| Edit | Select Edit, change text in the list, then Save (or Enter) to keep it, or Cancel (or Escape) to discard it |
-| Delete | Remove task, save, redraw, offer Undo |
-| Clear completed | Remove all completed tasks, save, redraw, offer Undo |
-| Undo | Put tasks back in their positions, save, redraw |
-| Filter | Set the filter and redraw (stored data is unchanged) |
-| Sync tabs | Receive the `storage` event, reload tasks, redraw |
+| Add Task | Enter details → Validate input → Create task → Save → Refresh display |
+| Edit Task | Select Edit → Change title in a prompt → Save → Refresh display |
+| Complete Task | Change completion status → Save → Update statistics |
+| Delete Task | Select Delete → Confirm → Remove task → Save |
+| Search Task | Enter keyword → Match task titles → Display results |
+| Category Filter | Select category → Filter matching tasks |
+| Priority Filter | Select priority → Display matching tasks |
+| Dashboard Navigation | Select view → Apply view conditions → Display matching tasks |
+| Progress Tracking | Calculate completed tasks → Update percentage and progress bar |
+| Overdue Tracking | Compare due dates with current date → Count overdue tasks |
 
-Undo stays available for about 8 seconds, longer while the pointer or keyboard focus is on the undo bar. Only the most recent deletion can be undone.
+### View Conditions
 
-## 7. Error Handling
-
-| Situation | Response |
+| View | Tasks shown |
 |---|---|
-| Empty task or empty edit | An error message appears and nothing is saved |
-| Saved data is unreadable | A backup is attempted and the app starts with an empty list |
-| Saving fails | The user is warned that changes will be lost on closing the page |
+| Overview | All tasks |
+| Today's Tasks | Due today, completed or not |
+| Upcoming | Incomplete and due after today |
+| Pending | All incomplete tasks |
+| Completed | All completed tasks |
 
-## 8. Security and Limitations
+The selected view, search text, category and priority are applied together.
 
-- Task text is inserted with `textContent`, so it is never run as HTML.
-- Tasks are stored unencrypted in the browser, so do not enter sensitive information.
-- There is no authentication, server or central database.
-- Tasks do not sync between browsers or devices.
-- Clearing browser data removes saved tasks.
-- The whole list is redrawn after a change, which suits a personal list but not thousands of tasks.
+## 8. Dashboard Functionality
 
-## 9. Technology Stack
+The dashboard provides a visual overview of task activity.
+
+| Dashboard Element | Description |
+|---|---|
+| Total Tasks | Displays the total number of tasks |
+| Completed Tasks | Displays the number of completed tasks |
+| Pending Tasks | Displays the number of incomplete tasks |
+| Overdue Tasks | Displays incomplete tasks past their due dates |
+| Progress Percentage | Completed ÷ total × 100, rounded (0% with no tasks) |
+| Progress Bar | Visually represents task completion progress |
+| Task Navigation | Provides access to different task views |
+
+## 9. Error Handling and Validation
+
+| Situation | Current Behaviour |
+|---|---|
+| Empty task submission | Blocked by the browser's required-field check |
+| Title with only spaces | Alert shown and nothing added |
+| Empty title while editing | Alert shown and the old title kept |
+| Missing due date | Task is created without a deadline |
+| Delete request | Confirmation required |
+| No matching search result | "No matching tasks found" |
+| No tasks in a view | "Your workspace is clear!" |
+| Saved data cannot be parsed | App starts with an empty list; the next save overwrites the old data |
+| Saved list contains an empty entry | **Not handled:** an error stops the display |
+| Saving fails | **Not handled:** no message is shown and the change is not saved |
+
+## 10. Security and Limitations
+
+- Task information is stored locally in the browser.
+- Task data is not encrypted, so sensitive information should not be entered.
+- Task text is inserted with `textContent`, so it is not run as HTML.
+- Open tabs do not update each other, so one can overwrite another's changes.
+- Fonts are loaded from Google Fonts; without a connection, fallback fonts are used.
+- The application does not implement user authentication.
+- Tasks are not synchronized between devices.
+- Clearing browser storage may remove saved tasks.
+- The application requires a browser with JavaScript enabled.
+- The current implementation does not include cloud storage or automatic reminders.
+
+## 11. Technology Stack
 
 | Component | Technology |
 |---|---|
-| Structure | HTML5 |
+| Frontend Structure | HTML5 |
 | Styling | CSS3 |
-| Application logic | JavaScript (no framework) |
-| Data persistence | Local Storage |
-| Version control | Git |
-| Code hosting | GitHub |
+| Application Logic | JavaScript |
+| Data Persistence | Browser Local Storage |
+| Development Environment | Visual Studio Code |
+| Version Control | Git |
+| Source Code Hosting | GitHub |
 
-## 10. Possible Extensions
+## 12. Future Enhancements
 
-- Due dates and priorities (new task fields)
-- Drag-to-reorder
-- Export and import of tasks as a backup
-- A backend with accounts, for syncing across devices
+- Browser notifications and task reminders.
+- Cloud-based task storage.
+- User authentication and personal dashboards.
+- Task export and import functionality.
+- Calendar integration.
+- Advanced task editing.
+- Automated application testing.
+- Improved accessibility features.
+- Validation of saved data and handling of save failures.
+- Updating between open tabs.
 
-## 11. Conclusion
+## 13. Conclusion
 
-The design keeps structure, styling, logic and storage clearly separated while staying small. State drives the display, which makes the application easy to understand, test and extend.
+TaskFlow uses a simple three-layer client-side architecture to provide an interactive task management experience.
+
+By separating the presentation, application logic, and data storage responsibilities, the application remains easy to understand, maintain, and extend. Its dashboard, task organization, search, filtering, and progress tracking features provide a practical solution for managing daily activities.
